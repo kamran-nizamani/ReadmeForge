@@ -1,4 +1,10 @@
+import { useState } from 'react';
+import { ConfigurationError } from '../utils/validateConfiguration';
+
 const ConfigIO = ({ config, onSave, onRestore, onReset }) => {
+  const [restoring, setRestoring] = useState(false);
+  const [error, setError] = useState('');
+
   const downloadConfig = () => {
     const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -10,16 +16,20 @@ const ConfigIO = ({ config, onSave, onRestore, onReset }) => {
   };
 
   const handleFileChange = async (event) => {
-    const file = event.target.files?.[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
-
-    const text = await file.text();
+    setRestoring(true);
+    setError('');
     try {
-      const parsed = JSON.parse(text);
-      onRestore(parsed);
-    } catch (error) {
-      console.error('Restore failed', error);
-      alert('Unable to load configuration. Please provide a valid JSON file.');
+      onRestore(JSON.parse(await file.text()));
+    } catch (err) {
+      setError(err instanceof ConfigurationError
+        ? err.message
+        : 'Unable to read the file. Choose a valid ReadmeForge JSON configuration.');
+    } finally {
+      input.value = '';
+      setRestoring(false);
     }
   };
 
@@ -40,7 +50,8 @@ const ConfigIO = ({ config, onSave, onRestore, onReset }) => {
           </button>
           <button
             type="button"
-            onClick={onReset}
+            onClick={() => { setError(''); onReset(); }}
+            disabled={restoring}
             className="rounded-2xl bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-slate-700"
           >
             Reset form
@@ -51,8 +62,9 @@ const ConfigIO = ({ config, onSave, onRestore, onReset }) => {
       <div className="panel-inset mt-6 p-4">
         <label className="flex flex-col gap-2 text-sm text-slate-300">
           <span>Upload config</span>
-          <input type="file" accept="application/json" onChange={handleFileChange} className="text-slate-100" />
+          <input type="file" accept="application/json" disabled={restoring} onChange={handleFileChange} className="text-slate-100" />
         </label>
+        {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error} Your current form was not changed.</p>}
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import SkillsPicker from './components/SkillsPicker';
 import SocialLinksForm from './components/SocialLinksForm';
 import TitleSubtitleForm from './components/TitleSubtitleForm';
 import { generateReadmeMarkdown } from './utils/generateMarkdown';
+import { validateConfiguration } from './utils/validateConfiguration';
 import { socialNetworks } from './data/socialNetworks';
 import { skillCategories } from './data/skillCategories';
 
@@ -101,14 +102,19 @@ const App = () => {
   };
 
   const handleRestoreConfig = (config) => {
-    if (config.title) setTitle(config.title);
-    if (config.subtitle) setSubtitle(config.subtitle);
-    if (config.work) setWork(config.work);
-    if (config.username) setUsername(config.username);
-    if (config.selectedSkills) setSelectedSkills((prev) => ({ ...prev, ...config.selectedSkills }));
-    if (config.skillStyle) setSkillStyle(config.skillStyle);
-    if (config.socialItems) setSocialItems(config.socialItems);
-    if (config.addOns) setAddOns((prev) => ({ ...prev, ...config.addOns }));
+    const restored = validateConfiguration(config, {
+      selectedSkills: initialSelectedSkills,
+      socialItems: initialSocialItems,
+      addOns: initialAddOns,
+    });
+    if (Object.hasOwn(restored, 'title')) setTitle(restored.title);
+    if (Object.hasOwn(restored, 'subtitle')) setSubtitle(restored.subtitle);
+    if (Object.hasOwn(restored, 'work')) setWork(restored.work);
+    if (Object.hasOwn(restored, 'username')) setUsername(restored.username);
+    if (restored.selectedSkills) setSelectedSkills((prev) => ({ ...prev, ...restored.selectedSkills }));
+    if (restored.skillStyle) setSkillStyle(restored.skillStyle);
+    if (restored.socialItems) setSocialItems(restored.socialItems);
+    if (restored.addOns) setAddOns((prev) => ({ ...prev, ...restored.addOns }));
   };
 
   const handleReset = () => {
