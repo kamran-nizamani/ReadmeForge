@@ -18,29 +18,51 @@ ReadmeForge is a full-stack project for generating polished `README.md` content 
 
 ## Quick Start
 
-### Requirements
+Use Node.js 22.12+ and npm. The manual frontend workflow below was tested
+with Node 24. Run the commands from the repository root; the lockfile covers
+both npm workspaces.
 
-- Node.js 20+ or compatible version
-- npm
-
-### Install dependencies
+### Try the manual README builder (frontend only)
 
 ```bash
-cd c:\Users\Kamran\Desktop\REAdME
-npm install
+git clone https://github.com/kamran-nizamani/ReadmeForge.git
+cd ReadmeForge
+npm ci --workspace frontend
+npm run start:frontend
 ```
+
+Open the local URL printed by Vite (default: `http://localhost:5173/`).
+
+1. Under **Basic Information**, enter a title, subtitle, and work description.
+   Leave GitHub username blank for this first run.
+2. Under **Skills & Technologies**, search for a skill (for example, Python)
+   and select it. Keep the default **Shields** badge style.
+3. Leave socials and add-ons disabled and skip **Generate 3D graph**.
+4. In **Markdown Preview**, use **Code** to inspect the generated Markdown or
+   **Live preview** to view the rendered result. Use **Download README.md**
+   to save it locally.
+
+This manual flow does not need a backend, GitHub token, or AI API key.
+Badge and skill icon images reference external image services; generated
+Markdown and local downloads work even if those images cannot load.
+
+Build the frontend with `npm run build --workspace frontend`.
 
 ### Run both frontend and backend
 
+If you need API-backed features, install the full workspace and start both
+services:
+
 ```bash
+npm ci
 npm run dev
 ```
 
-### Run frontend only
-
-```bash
-npm run start:frontend
-```
+By default, the frontend runs on port 5173 and the backend on port 4000.
+API-backed contribution data and snapshot generation are separate from the
+manual workflow; they may need server-side credentials and a supported
+browser installation. See `.env.example` for the credential names. Never
+commit credentials or put server API keys in frontend environment variables.
 
 ### Run backend only
 
@@ -101,7 +123,6 @@ npm test
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   ├── public/
 │   ├── Dockerfile.dev
 │   ├── package.json
 │   ├── postcss.config.js
@@ -118,8 +139,7 @@ npm test
 - The backend serves static assets from `public/` and exposes API routes under `/api/`.
 - The frontend is a standalone React app built with Vite.
 
-> Auto commit 50: small documentation update.
-
 ## License
 
-This repository is currently private and does not include a license file.
+This repository is public but does not include a license file. The npm
+workspace packages are marked private to prevent accidental npm publication.
