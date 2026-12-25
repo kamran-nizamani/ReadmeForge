@@ -8,3 +8,6 @@ backend/dist
 .env.local
 .DS_Store
 public/snapshots
+
+frontend/test-results/
+frontend/playwright-report/

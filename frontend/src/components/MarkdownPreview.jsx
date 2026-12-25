@@ -1,5 +1,13 @@
 import { useMemo, useState } from 'react';
 import { marked } from 'marked';
+import DOMPurify from 'dompurify';
+
+// The preview is plain README content, not a surface for active page markup.
+const previewPolicy = {
+  USE_PROFILES: { html: true },
+  FORBID_TAGS: ['style', 'form', 'input', 'button', 'select', 'textarea'],
+  FORBID_ATTR: ['style'],
+};
 
 const MarkdownPreview = ({ markdown }) => {
   const [copied, setCopied] = useState(false);
@@ -26,15 +34,16 @@ const MarkdownPreview = ({ markdown }) => {
   };
 
   const renderedHtml = useMemo(() => {
-    return marked.parse(markdown || '');
-  }, [markdown]);
+    if (viewMode !== 'render') return '';
+    return DOMPurify.sanitize(marked.parse(markdown || ''), previewPolicy);
+  }, [markdown, viewMode]);
 
   return (
     <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-6 shadow-xl shadow-slate-950/20 backdrop-blur-xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold text-white">Markdown Preview</h2>
-          <p className="mt-2 text-sm text-slate-400">Review your README content, copy it, or download it as README.md.</p>
+          <p className="mt-2 text-sm text-slate-400">Review your README content, copy it, or download it as README.md. The live preview filters unsafe HTML; code and downloads keep the original Markdown.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
